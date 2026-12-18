@@ -1,0 +1,39 @@
+{
+  "name": "plotpoint",
+  "version": "1.0.0",
+  "description": "Charts as images, from one request. A small chart image API you host yourself: line, bar, area, pie and more, as SVG or PNG.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "author": "Aman Dudeja (https://amandudeja.com)",
+  "homepage": "https://github.com/amancollective/plotpoint",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amancollective/plotpoint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amancollective/plotpoint/issues"
+  },
+  "keywords": [
+    "charts",
+    "chart-api",
+    "svg",
+    "png",
+    "image-charts",
+    "email",
+    "quickchart-alternative"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test",
+    "sign": "node scripts/sign.mjs",
+    "site": "node scripts/site.mjs"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

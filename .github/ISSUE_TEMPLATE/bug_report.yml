@@ -1,0 +1,34 @@
+name: Something's broken
+description: Plotpoint isn't doing what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Deploying to Vercel
+        - Running with Docker or Node
+        - A chart looks wrong
+        - PNG images
+        - Signed links
+        - The playground
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: The chart request
+      description: Paste the URL or JSON you sent. Remove anything private first.
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device or system
+      placeholder: e.g. Vercel, Docker on a VPS, Node 22 on macOS

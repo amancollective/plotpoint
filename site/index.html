@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Plotpoint: charts as images, from one request</title>
+  <meta name="description" content="A small chart image API you host yourself. Put line, bar, area and pie charts in emails, docs and chat with one link.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="logo.svg" alt="Plotpoint" width="144" height="40"></a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#host">Host it</a>
+      <a href="https://github.com/amancollective/plotpoint">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Charts as images, from one request.</h1>
+      <p>Write a link, get a chart. Plotpoint draws line, bar, area and pie charts as images you can put in emails, docs, chat and anywhere else a picture goes. Host it yourself, for free.</p>
+      <p class="url-demo"><code>/chart?type=bar&amp;labels=Mon,Tue,Wed&amp;data=12,19,7</code></p>
+    </section>
+
+    <section class="maker" aria-label="Chart maker">
+      <form id="form" class="panel" autocomplete="off">
+        <div class="examples" role="group" aria-label="Start from an example">
+          <span>Start from:</span>
+          <button type="button" data-example="line">Line</button>
+          <button type="button" data-example="bar">Bar</button>
+          <button type="button" data-example="area">Area</button>
+          <button type="button" data-example="hbar">Sideways bar</button>
+          <button type="button" data-example="pie">Pie</button>
+          <button type="button" data-example="donut">Donut</button>
+          <button type="button" data-example="sparkline">Sparkline</button>
+        </div>
+
+        <div class="row">
+          <label>Chart type
+            <select name="type">
+              <option value="line">Line</option>
+              <option value="area">Area</option>
+              <option value="bar">Bar</option>
+              <option value="hbar">Sideways bar</option>
+              <option value="pie">Pie</option>
+              <option value="donut">Donut</option>
+              <option value="sparkline">Sparkline</option>
+            </select>
+          </label>
+          <label>Look
+            <select name="theme">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+        </div>
+
+        <label>Title <input name="title" maxlength="120"></label>
+        <label>Subtitle <input name="subtitle" maxlength="120"></label>
+        <label>Labels <span class="hint">separated by commas</span>
+          <input name="labels" placeholder="Jan, Feb, Mar">
+        </label>
+        <label>Numbers <span class="hint">one line per series, like <code>Sales: 12, 19, 7</code>. Leave a gap empty.</span>
+          <textarea name="series" rows="4" spellcheck="false"></textarea>
+        </label>
+
+        <details>
+          <summary>More options</summary>
+          <div class="row">
+            <label>Width <input name="width" type="number" min="60" max="2000" step="10" placeholder="600"></label>
+            <label>Height <input name="height" type="number" min="30" max="2000" step="10" placeholder="320"></label>
+          </div>
+          <div class="row">
+            <label>Before numbers <input name="prefix" maxlength="8" placeholder="$"></label>
+            <label>After numbers <input name="suffix" maxlength="8" placeholder="%"></label>
+          </div>
+          <label>Colours <span class="hint">hex codes separated by commas</span>
+            <input name="colors" placeholder="2F6BFF, FF4D6D">
+          </label>
+          <div class="checks">
+            <label><input type="checkbox" name="stacked"> Stack series</label>
+            <label><input type="checkbox" name="values"> Show values</label>
+            <label><input type="checkbox" name="smooth"> Smooth lines</label>
+          </div>
+        </details>
+      </form>
+
+      <div class="output">
+        <div class="preview panel" id="preview" aria-live="polite"></div>
+        <p class="problem" id="problem" role="alert" hidden></p>
+        <div class="downloads">
+          <button type="button" id="dl-svg">Download SVG</button>
+          <button type="button" id="dl-png">Download PNG</button>
+        </div>
+
+        <div class="panel use">
+          <label>Your Plotpoint address <span class="hint">where you host it</span>
+            <input id="base" spellcheck="false">
+          </label>
+          <div class="snippet">
+            <div class="snippet-head"><b>Link</b><button type="button" data-copy="link">Copy</button></div>
+            <pre><code id="out-link"></code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head"><b>For a web page or email</b><button type="button" data-copy="html">Copy</button></div>
+            <pre><code id="out-html"></code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head"><b>For Markdown</b><button type="button" data-copy="md">Copy</button></div>
+            <pre><code id="out-md"></code></pre>
+          </div>
+          <p class="hint" id="base-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="prose">
+      <h2>How it works</h2>
+      <p>Every chart is a link to <code>/chart</code> on your Plotpoint server. The settings go in the link, so the same link always gives the same picture. Change a number and the picture changes.</p>
+      <table>
+        <thead><tr><th>Setting</th><th>What it does</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>type</code></td><td>line, area, bar, hbar (sideways bar), pie, donut or sparkline</td><td><code>type=bar</code></td></tr>
+          <tr><td><code>data</code></td><td>The numbers. Separate series with <code>|</code>. Leave a value empty for a gap.</td><td><code>data=12,19,7|4,6,3</code></td></tr>
+          <tr><td><code>labels</code></td><td>Names along the bottom, or of each slice</td><td><code>labels=Mon,Tue,Wed</code></td></tr>
+          <tr><td><code>names</code></td><td>Each series' name, for the key</td><td><code>names=Opened|Closed</code></td></tr>
+          <tr><td><code>title</code>, <code>subtitle</code></td><td>Text above the chart</td><td><code>title=Tickets</code></td></tr>
+          <tr><td><code>width</code>, <code>height</code></td><td>Size in pixels</td><td><code>width=800</code></td></tr>
+          <tr><td><code>format</code></td><td>svg (default) or png. Use png for email.</td><td><code>format=png</code></td></tr>
+          <tr><td><code>theme</code></td><td>light or dark</td><td><code>theme=dark</code></td></tr>
+          <tr><td><code>colors</code></td><td>Hex colours, in order</td><td><code>colors=2F6BFF,FF4D6D</code></td></tr>
+          <tr><td><code>stacked</code>, <code>values</code>, <code>smooth</code></td><td>Stack series, print each value, curve the lines</td><td><code>stacked=1</code></td></tr>
+          <tr><td><code>prefix</code>, <code>suffix</code>, <code>decimals</code></td><td>Number format</td><td><code>prefix=%24</code> for $</td></tr>
+          <tr><td><code>min</code>, <code>max</code></td><td>Fix the scale instead of fitting the data</td><td><code>min=0&amp;max=100</code></td></tr>
+          <tr><td><code>background</code></td><td>A hex colour, or transparent</td><td><code>background=transparent</code></td></tr>
+        </tbody>
+      </table>
+      <p>For bigger charts, send the same settings as JSON with <code>POST /chart</code>. The <a href="https://github.com/amancollective/plotpoint#readme">README</a> has examples, and explains signed links, which stop other people using your server.</p>
+    </section>
+
+    <section id="host" class="prose">
+      <h2>Host it</h2>
+      <p>Plotpoint is a small Node.js server with nothing else to set up. Run it on Render's free plan in a few clicks, with Docker, on Vercel, or on your own computer. The <a href="https://github.com/amancollective/plotpoint#host-your-own">step-by-step guide</a> covers each one.</p>
+      <p>Want it set up for you, or charts built into your product? <a href="https://amandudeja.com">Get in touch with Aman Dudeja</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Plotpoint is open source under the AGPL-3.0 licence. <a href="https://github.com/amancollective/plotpoint">Source on GitHub</a>.</p>
+  </footer>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

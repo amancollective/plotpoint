@@ -1,0 +1,9 @@
+# Lets "Deploy to Render" set up Plotpoint in a few clicks.
+services:
+  - type: web
+    name: plotpoint
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: node server.mjs
+    healthCheckPath: /health

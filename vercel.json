@@ -1,0 +1,13 @@
+{
+  "buildCommand": "node scripts/site.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/chart", "destination": "/api/chart" },
+    { "source": "/chart.png", "destination": "/api/chart" },
+    { "source": "/chart.svg", "destination": "/api/chart" },
+    { "source": "/health", "destination": "/api/chart" }
+  ],
+  "functions": {
+    "api/chart.js": { "includeFiles": "fonts/**" }
+  }
+}
